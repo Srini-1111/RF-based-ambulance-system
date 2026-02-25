@@ -1,0 +1,906 @@
+/* ======================================================
+   AMBULANCE RF TRAFFIC PRIORITY SYSTEM — STYLESHEET v3
+   ====================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Share+Tech+Mono&display=swap');
+
+:root {
+  --bg: #0a0c12;
+  --surface: #12151f;
+  --surface2: #1a1e2d;
+  --border: #252a3a;
+  --accent: #00d4ff;
+  --accent2: #7c3aed;
+  --green: #00ff88;
+  --yellow: #ffd600;
+  --red: #ff3355;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --road: #1c2030;
+  --corner: #0d0f18;
+  --glow-green: 0 0 18px #00ff8860, 0 0 40px #00ff8828;
+  --glow-yellow: 0 0 18px #ffd60080, 0 0 40px #ffd60030;
+  --glow-red: 0 0 18px #ff335570, 0 0 40px #ff335530;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* ── HEADER ── */
+header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  background: linear-gradient(90deg, #0d1117, #12151f);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 20px #00d4ff18;
+}
+
+.header-icon {
+  font-size: 2.4rem;
+  filter: drop-shadow(0 0 8px #fff8);
+}
+
+.header-text h1 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.header-text p {
+  font-size: .75rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.status-badge {
+  margin-left: auto;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .05em;
+  background: #00ff8818;
+  border: 1px solid var(--green);
+  color: var(--green);
+  font-family: 'Share Tech Mono', monospace;
+  transition: all .4s;
+}
+
+.status-badge.priority {
+  background: #ff335518;
+  border-color: var(--red);
+  color: var(--red);
+  animation: pulse-badge 1s infinite;
+}
+
+.status-badge.yellow-phase {
+  background: #ffd60018;
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+
+@keyframes pulse-badge {
+
+  0%,
+  100% {
+    box-shadow: 0 0 6px #ff335540;
+  }
+
+  50% {
+    box-shadow: 0 0 18px #ff335590;
+  }
+}
+
+/* ── MAIN LAYOUT ── */
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 270px 1fr 270px;
+  gap: 1rem;
+  padding: 1rem;
+  align-items: start;
+}
+
+/* ── PANELS ── */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .9rem;
+}
+
+.panel h2 {
+  font-size: .88rem;
+  font-weight: 700;
+  color: var(--accent);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: .5rem;
+}
+
+.panel-desc {
+  font-size: .73rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ── RECEIVER CARDS ── */
+.receiver-grid {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+}
+
+.receiver-card {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .5rem .7rem;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  transition: all .3s;
+}
+
+.receiver-card.rx-active {
+  border-color: var(--accent);
+  background: #00d4ff12;
+  box-shadow: 0 0 12px #00d4ff30;
+}
+
+.rx-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+}
+
+.rx-pulse.rx-lit {
+  background: var(--accent);
+  animation: rx-ring .7s infinite;
+}
+
+@keyframes rx-ring {
+  0% {
+    box-shadow: 0 0 0 0 #00d4ff80;
+  }
+
+  70% {
+    box-shadow: 0 0 0 8px #00d4ff00;
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 #00d4ff00;
+  }
+}
+
+.rx-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.rx-dir {
+  font-size: .7rem;
+  font-weight: 700;
+  font-family: 'Share Tech Mono', monospace;
+  letter-spacing: .04em;
+}
+
+.rx-status {
+  font-size: .6rem;
+  color: var(--muted);
+  transition: color .3s;
+}
+
+.receiver-card.rx-active .rx-status {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.rx-icon {
+  font-size: 1rem;
+}
+
+/* ── SPEED SLIDER ── */
+.speed-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: .65rem .85rem;
+}
+
+.speed-label {
+  font-size: .68rem;
+  color: var(--muted);
+  display: block;
+  margin-bottom: .45rem;
+}
+
+.speed-row {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+}
+
+.speed-row input[type=range] {
+  flex: 1;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.speed-val {
+  font-size: .7rem;
+  font-family: 'Share Tech Mono', monospace;
+  color: var(--accent);
+  min-width: 26px;
+  text-align: right;
+}
+
+/* ── BUTTONS ── */
+.restore-btn {
+  width: 100%;
+  padding: .65rem;
+  border-radius: 9px;
+  border: 1px solid var(--accent);
+  background: #00d4ff15;
+  color: var(--accent);
+  font-family: 'Outfit', sans-serif;
+  font-size: .78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .25s;
+}
+
+.restore-btn:hover:not(:disabled) {
+  background: #00d4ff28;
+  box-shadow: 0 0 14px #00d4ff40;
+}
+
+.restore-btn:disabled {
+  opacity: .3;
+  cursor: not-allowed;
+}
+
+/* ── FSM ── */
+.fsm-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: .9rem;
+}
+
+.fsm-box h3 {
+  font-size: .72rem;
+  color: var(--muted);
+  margin-bottom: .7rem;
+}
+
+.fsm-states {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.fsm-state {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 4px 7px;
+  font-size: .6rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--muted);
+  font-family: 'Share Tech Mono', monospace;
+  transition: all .4s;
+}
+
+.fsm-state.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: #00d4ff18;
+  box-shadow: 0 0 8px #00d4ff40;
+}
+
+.fsm-arrow {
+  color: var(--muted);
+  font-size: .75rem;
+}
+
+/* ════════════════════════════════
+   INTERSECTION AREA
+════════════════════════════════ */
+.intersection-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+/* The 470×470 grid */
+.intersection-area {
+  position: relative;
+  width: 470px;
+  height: 470px;
+  flex-shrink: 0;
+}
+
+/* Corner blocks (buildings) */
+.corner {
+  position: absolute;
+  background: var(--corner);
+}
+
+.corner-nw {
+  left: 0;
+  top: 0;
+  width: 180px;
+  height: 180px;
+  border-radius: 12px 0 0 0;
+}
+
+.corner-ne {
+  left: 290px;
+  top: 0;
+  width: 180px;
+  height: 180px;
+  border-radius: 0 12px 0 0;
+}
+
+.corner-sw {
+  left: 0;
+  top: 290px;
+  width: 180px;
+  height: 180px;
+  border-radius: 0 0 0 12px;
+}
+
+.corner-se {
+  left: 290px;
+  top: 290px;
+  width: 180px;
+  height: 180px;
+  border-radius: 0 0 12px 0;
+}
+
+/* Road surfaces */
+.road-v {
+  position: absolute;
+  left: 180px;
+  top: 0;
+  width: 110px;
+  height: 470px;
+  background: var(--road);
+}
+
+.road-h {
+  position: absolute;
+  left: 0;
+  top: 180px;
+  width: 470px;
+  height: 110px;
+  background: var(--road);
+}
+
+/* Lane center dashes */
+.dash {
+  position: absolute;
+  background: repeating-linear-gradient(var(--dir, to bottom), transparent 0, transparent 10px, #fff3 10px, #fff3 20px);
+  width: 3px;
+  height: 3px;
+}
+
+.dl-n {
+  width: 3px;
+  height: 175px;
+  left: 234px;
+  top: 0;
+  --dir: to bottom;
+}
+
+.dl-s {
+  width: 3px;
+  height: 175px;
+  left: 234px;
+  top: 295px;
+  --dir: to bottom;
+}
+
+.dl-e {
+  width: 175px;
+  height: 3px;
+  left: 295px;
+  top: 234px;
+  --dir: to right;
+}
+
+.dl-w {
+  width: 175px;
+  height: 3px;
+  left: 0;
+  top: 234px;
+  --dir: to right;
+}
+
+/* Stop lines at junction edges */
+.stop-line {
+  position: absolute;
+  background: #fff6;
+}
+
+.sl-n {
+  left: 180px;
+  top: 178px;
+  width: 110px;
+  height: 3px;
+}
+
+.sl-s {
+  left: 180px;
+  top: 289px;
+  width: 110px;
+  height: 3px;
+}
+
+.sl-e {
+  left: 289px;
+  top: 180px;
+  width: 3px;
+  height: 110px;
+}
+
+.sl-w {
+  left: 178px;
+  top: 180px;
+  width: 3px;
+  height: 110px;
+}
+
+/* Zebra crossings */
+.zebra {
+  position: absolute;
+}
+
+.zb-n {
+  left: 180px;
+  top: 165px;
+  width: 110px;
+  height: 13px;
+  background: repeating-linear-gradient(90deg, #fff2 0, #fff2 7px, transparent 7px, transparent 14px);
+}
+
+.zb-s {
+  left: 180px;
+  top: 292px;
+  width: 110px;
+  height: 13px;
+  background: repeating-linear-gradient(90deg, #fff2 0, #fff2 7px, transparent 7px, transparent 14px);
+}
+
+.zb-e {
+  left: 292px;
+  top: 180px;
+  width: 13px;
+  height: 110px;
+  background: repeating-linear-gradient(180deg, #fff2 0, #fff2 7px, transparent 7px, transparent 14px);
+}
+
+.zb-w {
+  left: 165px;
+  top: 180px;
+  width: 13px;
+  height: 110px;
+  background: repeating-linear-gradient(180deg, #fff2 0, #fff2 7px, transparent 7px, transparent 14px);
+}
+
+/* Direction labels */
+.dir-label {
+  position: absolute;
+  font-size: .58rem;
+  font-weight: 700;
+  color: #ffffff50;
+  font-family: 'Share Tech Mono', monospace;
+  letter-spacing: .06em;
+}
+
+.dir-n {
+  top: 8px;
+  left: 200px;
+  width: 70px;
+  text-align: center;
+}
+
+.dir-s {
+  bottom: 8px;
+  left: 200px;
+  width: 70px;
+  text-align: center;
+}
+
+.dir-e {
+  right: 5px;
+  top: 228px;
+  writing-mode: vertical-lr;
+  transform: rotate(180deg);
+}
+
+.dir-w {
+  left: 5px;
+  top: 215px;
+}
+
+/* RF range ring */
+.rf-ring {
+  position: absolute;
+  left: 115px;
+  top: 115px;
+  width: 240px;
+  height: 240px;
+  border: 2px dashed var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .5s;
+}
+
+.rf-ring.active {
+  opacity: .55;
+  animation: rf-pulse 1.2s infinite;
+}
+
+@keyframes rf-pulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+/* ── SIGNAL POSTS ── */
+.sig-post {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  z-index: 5;
+}
+
+.sig-box {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: #080a10;
+  border: 2px solid #333;
+  border-radius: 6px;
+  padding: 5px;
+}
+
+.light {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  transition: background .35s, box-shadow .35s;
+}
+
+.light.active-red {
+  background: var(--red);
+  box-shadow: var(--glow-red);
+}
+
+.light.active-yellow {
+  background: var(--yellow);
+  box-shadow: var(--glow-yellow);
+}
+
+.light.active-green {
+  background: var(--green);
+  box-shadow: var(--glow-green);
+}
+
+.sig-lbl {
+  font-size: .5rem;
+  font-weight: 700;
+  color: var(--muted);
+  font-family: 'Share Tech Mono', monospace;
+}
+
+/* Signal positions: at junction corners, facing approaching traffic */
+.sp-n {
+  left: 148px;
+  top: 148px;
+}
+
+/* NW corner — for northbound traffic */
+.sp-s {
+  left: 296px;
+  top: 296px;
+}
+
+/* SE corner — for southbound traffic */
+.sp-e {
+  left: 296px;
+  top: 148px;
+}
+
+/* NE corner — for eastbound traffic */
+.sp-w {
+  left: 148px;
+  top: 296px;
+}
+
+/* SW corner — for westbound traffic */
+
+/* ── AMBULANCE VEHICLE ── */
+.amb-vehicle {
+  position: absolute;
+  font-size: 2rem;
+  z-index: 20;
+  filter: drop-shadow(0 0 12px rgba(255, 200, 50, .9));
+  pointer-events: none;
+  transition: none;
+}
+
+.amb-vehicle.face-south {
+  transform: rotate(90deg);
+}
+
+.amb-vehicle.face-north {
+  transform: rotate(-90deg);
+}
+
+.amb-vehicle.face-west {
+  transform: rotate(180deg);
+}
+
+/* face-east = default (🚑 faces right) */
+
+/* ════════════════════
+   RIGHT PANEL
+════════════════════ */
+.log-container {
+  height: 210px;
+  overflow-y: auto;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: .65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .67rem;
+}
+
+.log-container::-webkit-scrollbar {
+  width: 4px;
+}
+
+.log-container::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.log-entry {
+  display: flex;
+  gap: 6px;
+  line-height: 1.4;
+}
+
+.log-time {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.log-msg.info {
+  color: var(--text);
+}
+
+.log-msg.success {
+  color: var(--green);
+}
+
+.log-msg.warn {
+  color: var(--yellow);
+}
+
+.log-msg.danger {
+  color: var(--red);
+}
+
+.log-msg.restore {
+  color: var(--accent);
+}
+
+.countdown-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: .9rem;
+  text-align: center;
+  display: none;
+}
+
+.countdown-box.active {
+  display: block;
+}
+
+.countdown-label {
+  font-size: .68rem;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.countdown-timer {
+  font-size: 2.8rem;
+  font-weight: 900;
+  color: var(--yellow);
+  font-family: 'Share Tech Mono', monospace;
+  line-height: 1;
+  text-shadow: 0 0 20px #ffd60080;
+  transition: color .3s;
+}
+
+.countdown-timer.green-phase {
+  color: var(--green);
+  text-shadow: 0 0 20px #00ff8880;
+}
+
+.countdown-unit {
+  font-size: .62rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.signal-table h3 {
+  font-size: .75rem;
+  color: var(--muted);
+  margin-bottom: .55rem;
+}
+
+.signal-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .7rem;
+}
+
+.signal-table th,
+.signal-table td {
+  padding: 4px 7px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.signal-table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.state-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: .6rem;
+  font-weight: 700;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+.state-pill.RED {
+  background: #ff335520;
+  color: var(--red);
+  border: 1px solid var(--red);
+}
+
+.state-pill.YELLOW {
+  background: #ffd60020;
+  color: var(--yellow);
+  border: 1px solid var(--yellow);
+}
+
+.state-pill.GREEN {
+  background: #00ff8820;
+  color: var(--green);
+  border: 1px solid var(--green);
+}
+
+.tag-pill {
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-size: .6rem;
+  font-family: 'Share Tech Mono', monospace;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.tag-pill.detected {
+  color: var(--accent);
+  background: #00d4ff15;
+  border-color: var(--accent);
+  animation: tblink .6s infinite;
+}
+
+@keyframes tblink {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: .5;
+  }
+}
+
+.microcontroller-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: .85rem;
+}
+
+.microcontroller-box h3 {
+  font-size: .75rem;
+  color: var(--muted);
+  margin-bottom: .55rem;
+}
+
+.mc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: .67rem;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.mc-row:last-child {
+  border-bottom: none;
+}
+
+.mc-val {
+  font-family: 'Share Tech Mono', monospace;
+  color: var(--text);
+  font-size: .7rem;
+}
+
+.mc-val.rf-active {
+  color: var(--accent);
+  animation: tblink .5s infinite;
+}
+
+.mc-val.rf-idle {
+  color: var(--muted);
+}

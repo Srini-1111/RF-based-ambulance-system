@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Ambulance RF Traffic Signal Priority System</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <header>
+        <div class="header-icon">🚑</div>
+        <div class="header-text">
+            <h1>Ambulance RF Traffic Priority System</h1>
+            <p>Finite State Machine — Position-Based RF Detection &amp; Signal Control</p>
+        </div>
+        <div class="status-badge" id="systemStatus">● NORMAL OPERATION</div>
+    </header>
+
+    <main>
+
+        <!-- ── LEFT PANEL ── -->
+        <aside class="panel left-panel">
+            <h2>🛰️ RF Detection Panel</h2>
+            <p class="panel-desc">All 4 lane receivers active. Ambulances detected automatically by proximity.</p>
+
+            <div class="receiver-grid">
+                <div class="receiver-card" id="rx-north">
+                    <div class="rx-pulse" id="rx-pulse-north"></div>
+                    <div class="rx-info"><span class="rx-dir">NORTH</span><span class="rx-status"
+                            id="rx-status-north">Monitoring…</span></div>
+                    <span class="rx-icon">📡</span>
+                </div>
+                <div class="receiver-card" id="rx-south">
+                    <div class="rx-pulse" id="rx-pulse-south"></div>
+                    <div class="rx-info"><span class="rx-dir">SOUTH</span><span class="rx-status"
+                            id="rx-status-south">Monitoring…</span></div>
+                    <span class="rx-icon">📡</span>
+                </div>
+                <div class="receiver-card" id="rx-east">
+                    <div class="rx-pulse" id="rx-pulse-east"></div>
+                    <div class="rx-info"><span class="rx-dir">EAST</span><span class="rx-status"
+                            id="rx-status-east">Monitoring…</span></div>
+                    <span class="rx-icon">📡</span>
+                </div>
+                <div class="receiver-card" id="rx-west">
+                    <div class="rx-pulse" id="rx-pulse-west"></div>
+                    <div class="rx-info"><span class="rx-dir">WEST</span><span class="rx-status"
+                            id="rx-status-west">Monitoring…</span></div>
+                    <span class="rx-icon">📡</span>
+                </div>
+            </div>
+
+            <div class="speed-box">
+                <label class="speed-label">⏱ Ambulance Spawn Interval</label>
+                <div class="speed-row">
+                    <input type="range" id="speedSlider" min="5" max="40" value="15" step="1"
+                        oninput="updateInterval(this.value)" />
+                    <span class="speed-val" id="speedVal">15s</span>
+                </div>
+            </div>
+
+            <button class="restore-btn" id="restoreBtn" onclick="forceRestore()" disabled>🔄 Force Restore</button>
+
+            <div class="fsm-box">
+                <h3>Finite State Machine</h3>
+                <div class="fsm-states">
+                    <div class="fsm-state" id="fsm-normal">NORMAL</div>
+                    <div class="fsm-arrow">→</div>
+                    <div class="fsm-state" id="fsm-yellow">YELLOW<br /><small>Safety</small></div>
+                    <div class="fsm-arrow">→</div>
+                    <div class="fsm-state" id="fsm-priority">PRIORITY<br /><small>GREEN</small></div>
+                    <div class="fsm-arrow">→</div>
+                    <div class="fsm-state" id="fsm-restore">RESTORE</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ── CENTER: INTERSECTION ── -->
+        <section class="intersection-wrapper">
+            <div class="intersection-area" id="intersectionArea">
+
+                <!-- Corner blocks -->
+                <div class="corner corner-nw"></div>
+                <div class="corner corner-ne"></div>
+                <div class="corner corner-sw"></div>
+                <div class="corner corner-se"></div>
+
+                <!-- Road surfaces -->
+                <div class="road-v"></div>
+                <div class="road-h"></div>
+
+                <!-- Lane center dash lines -->
+                <div class="dash dl-n"></div>
+                <div class="dash dl-s"></div>
+                <div class="dash dl-e"></div>
+                <div class="dash dl-w"></div>
+
+                <!-- Stop lines -->
+                <div class="stop-line sl-n"></div>
+                <div class="stop-line sl-s"></div>
+                <div class="stop-line sl-e"></div>
+                <div class="stop-line sl-w"></div>
+
+                <!-- Zebra crossings -->
+                <div class="zebra zb-n"></div>
+                <div class="zebra zb-s"></div>
+                <div class="zebra zb-e"></div>
+                <div class="zebra zb-w"></div>
+
+                <!-- Direction labels -->
+                <div class="dir-label dir-n">▼ NORTH</div>
+                <div class="dir-label dir-s">▲ SOUTH</div>
+                <div class="dir-label dir-e">◀ EAST</div>
+                <div class="dir-label dir-w">▶ WEST</div>
+
+                <!-- RF detection range ring -->
+                <div class="rf-ring hidden" id="rfRing"></div>
+
+                <!-- Traffic signals (4 corners of junction) -->
+                <div class="sig-post sp-n" id="post-north">
+                    <div class="sig-box">
+                        <div class="light" id="north-red"></div>
+                        <div class="light" id="north-yellow"></div>
+                        <div class="light" id="north-green"></div>
+                    </div>
+                    <div class="sig-lbl">N</div>
+                </div>
+                <div class="sig-post sp-s" id="post-south">
+                    <div class="sig-box">
+                        <div class="light" id="south-red"></div>
+                        <div class="light" id="south-yellow"></div>
+                        <div class="light" id="south-green"></div>
+                    </div>
+                    <div class="sig-lbl">S</div>
+                </div>
+                <div class="sig-post sp-e" id="post-east">
+                    <div class="sig-box">
+                        <div class="light" id="east-red"></div>
+                        <div class="light" id="east-yellow"></div>
+                        <div class="light" id="east-green"></div>
+                    </div>
+                    <div class="sig-lbl">E</div>
+                </div>
+                <div class="sig-post sp-w" id="post-west">
+                    <div class="sig-box">
+                        <div class="light" id="west-red"></div>
+                        <div class="light" id="west-yellow"></div>
+                        <div class="light" id="west-green"></div>
+                    </div>
+                    <div class="sig-lbl">W</div>
+                </div>
+
+                <!-- The ambulance — moved by JS -->
+                <div class="amb-vehicle hidden" id="ambVehicle">🚑</div>
+
+            </div><!-- /intersection-area -->
+        </section>
+
+        <!-- ── RIGHT PANEL ── -->
+        <aside class="panel right-panel">
+            <h2>📋 System Log</h2>
+            <div class="log-container" id="logContainer"></div>
+
+            <div class="countdown-box" id="countdownBox">
+                <div class="countdown-label" id="countdownLabel">Yellow Safety Phase</div>
+                <div class="countdown-timer" id="countdownTimer">10</div>
+                <div class="countdown-unit" id="countdownUnit">seconds remaining</div>
+            </div>
+
+            <div class="signal-table">
+                <h3>Signal States</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Direction</th>
+                            <th>State</th>
+                            <th>RF Tag</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>North</td>
+                            <td><span class="state-pill RED" id="state-north">RED</span></td>
+                            <td><span class="tag-pill" id="tag-north">—</span></td>
+                        </tr>
+                        <tr>
+                            <td>South</td>
+                            <td><span class="state-pill RED" id="state-south">RED</span></td>
+                            <td><span class="tag-pill" id="tag-south">—</span></td>
+                        </tr>
+                        <tr>
+                            <td>East</td>
+                            <td><span class="state-pill RED" id="state-east">RED</span></td>
+                            <td><span class="tag-pill" id="tag-east">—</span></td>
+                        </tr>
+                        <tr>
+                            <td>West</td>
+                            <td><span class="state-pill GREEN" id="state-west">GREEN</span></td>
+                            <td><span class="tag-pill" id="tag-west">—</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="microcontroller-box">
+                <h3>⚙️ µController</h3>
+                <div class="mc-row"><span>State Machine:</span><span id="mc-state" class="mc-val">NORMAL</span></div>
+                <div class="mc-row"><span>Active Green:</span><span id="mc-green" class="mc-val">WEST</span></div>
+                <div class="mc-row"><span>Ambulance Dir:</span><span id="mc-amb" class="mc-val">—</span></div>
+                <div class="mc-row"><span>RF Signal:</span><span id="mc-rf" class="mc-val rf-idle">IDLE</span></div>
+                <div class="mc-row"><span>Amb. Position:</span><span id="mc-pos" class="mc-val">—</span></div>
+            </div>
+        </aside>
+
+    </main>
+
+    <script src="simulation.js"></script>
+</body>
+
+</html>
